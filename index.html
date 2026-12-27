@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#09111e;color:#edf4ff;font:14px Arial,sans-serif}
-main{max-width:980px;margin:auto;padding:14px}
+main{max-width:1000px;margin:auto;padding:14px}
 header{font-size:24px;font-weight:800}
 header span{color:#74c8ff}
 .sub,.muted{color:#9aacc4;font-size:12px;line-height:1.5}
@@ -28,7 +28,6 @@ label{display:block;color:#9aacc4;font-size:11px;margin:0 0 6px}
 .stat small{color:#9aacc4}
 .stat b{display:block;margin-top:6px;font-size:17px}
 .coin{border-top:1px solid #2a3b54;padding:13px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.coin:first-child{border:0}
 .pill{font-size:10px;font-weight:800;padding:7px 9px;border-radius:20px;white-space:nowrap}
 .long{background:#123b31;color:#54e2ae}
 .short{background:#49232c;color:#ff9aa3}
@@ -42,7 +41,7 @@ footer{padding:15px 2px;color:#8ea1ba;font-size:11px;line-height:1.6}
 <body>
 <main>
 <header>DORA <span>TRADE INTELLIGENCE</span></header>
-<div class="sub">Market mechanics research · INR + USDT · Analysis only</div>
+<div class="sub">BTC relationship intelligence · INR + USDT · Market analysis</div>
 
 <section class="panel">
 <h2>Market scanner</h2>
@@ -53,8 +52,10 @@ footer{padding:15px 2px;color:#8ea1ba;font-size:11px;line-height:1.6}
 <div class="grid" style="margin-top:12px">
 <div><label>TIMEFRAME</label>
 <select id="tf">
-<option>5m</option><option selected>15m</option>
-<option>1h</option><option>4h</option>
+<option>5m</option>
+<option selected>15m</option>
+<option>1h</option>
+<option>4h</option>
 </select></div>
 <div><label>DATA SOURCE</label>
 <select id="source">
@@ -67,50 +68,55 @@ footer{padding:15px 2px;color:#8ea1ba;font-size:11px;line-height:1.6}
 <button onclick="scan()">SCAN ALL MARKETS</button>
 <button id="auto" onclick="toggleAuto()">AUTO SCAN OFF</button>
 </div>
-<div id="status" class="sub" style="margin-top:10px">Ready. Choose a market and scan.</div>
+<div id="status" class="sub" style="margin-top:10px">Ready to scan.</div>
 </section>
 
 <section class="panel">
 <h2>Market overview</h2>
 <div class="stats">
 <div class="stat"><small>Pairs loaded</small><b id="count">0</b></div>
-<div class="stat"><small>Watch setups</small><b id="signals">0</b></div>
+<div class="stat"><small>Long candidates</small><b id="longs">0</b></div>
+<div class="stat"><small>Short candidates</small><b id="shorts">0</b></div>
 <div class="stat"><small>BTC direction</small><b id="btcBias">Unknown</b></div>
 </div>
-<div id="macro" class="note">Scan to calculate BTC market direction.</div>
+<div id="macro" class="note">Scan to calculate BTC direction.</div>
 </section>
 
 <section class="panel">
-<h2>Best observed setups</h2>
-<div class="sub">Ranked by evidence alignment, not predicted profit.</div>
+<h2>BTC relationship intelligence</h2>
+<div class="sub">Rolling beta · Correlation · Relative strength · Relative weakness</div>
+<div id="relativeSummary" class="note">Waiting for synchronized market candles.</div>
+<div id="relativeResults">No analysis yet.</div>
+</section>
+
+<section class="panel">
+<h2>Trade candidates</h2>
+<div class="sub">Only setups with multiple confirming conditions are displayed as candidates.</div>
 <div id="results" style="margin-top:10px">Press Scan All Markets.</div>
 </section>
 
 <section class="panel">
-<h2>Liquidation & derivatives intelligence</h2>
+<h2>BTC derivatives intelligence</h2>
 <div id="derivatives" class="note">Derivatives data not loaded.</div>
-<div class="sub" style="margin-top:8px">
-USDT derivatives use public Binance futures endpoints where accessible. Liquidation feeds are incomplete snapshots, not a complete liquidation heatmap. INR derivatives data is not assumed.
-</div>
 </section>
 
 <section class="panel">
-<h2>DORA intelligence rules</h2>
+<h2>How DORA decides</h2>
 <div class="note">
-• EMA 20 / EMA 50 trend analysis.<br>
-• RSI 14 momentum.<br>
-• Relative volume expansion.<br>
-• 20-candle breakout and breakdown.<br>
-• BTC market direction.<br>
-• Funding-rate positioning.<br>
-• Open interest snapshot.<br>
-• Observed liquidation orders where available.<br><br>
-Missing data is reported as unavailable. No fabricated signals or confidence percentages.
+• BTC and coin percentage movements.<br>
+• Rolling beta: expected coin movement relative to BTC.<br>
+• Correlation: how consistently the two markets move together.<br>
+• Relative strength or weakness beyond beta expectation.<br>
+• EMA 20 and EMA 50 trend confirmation.<br>
+• RSI 14 momentum confirmation.<br>
+• Volume expansion and 20-candle breakout.<br>
+• Long/short candidate only when multiple conditions agree.<br><br>
+A relative-strength reading is not automatically a long signal. A relative-weakness reading is not automatically a short signal.
 </div>
 </section>
 
 <footer>
-Educational analysis only. No automatic orders or withdrawals. Crypto derivatives carry substantial risk. Always verify exchange prices and execution conditions independently.
+Research tool only. Signals are not guarantees. Historical relationships can change suddenly. No automatic orders or withdrawals. Verify exchange prices and execution before making any decision.
 </footer>
 </main>
 
@@ -122,16 +128,16 @@ const coins=[
 'APT','HBAR','UNI','SUI'
 ];
 
-let market='INR',timer=null,busy=false;
-
+let market='INR';
+let timer=null;
+let busy=false;
 const $=id=>document.getElementById(id);
 
 function setMarket(m){
  market=m;
  $('inr').classList.toggle('active',m==='INR');
  $('usdt').classList.toggle('active',m==='USDT');
- $('results').textContent='Market changed. Scan again.';
- $('status').textContent='Selected '+m;
+ $('status').textContent='Selected '+m+'. Scan again.';
 }
 
 async function getJson(url,opts){
@@ -143,21 +149,20 @@ async function getJson(url,opts){
 function normalize(data){
  let d=data?.data??data?.result??data;
  if(!Array.isArray(d))return [];
+
  return d.map(x=>Array.isArray(x)?{
-  high:+x[2],low:+x[3],close:+x[4],
-  volume:+x[5],time:+x[0]
+  time:+x[0],high:+x[2],low:+x[3],
+  close:+x[4],volume:+x[5]
  }:{
+  time:+(x.openTime??x.timestamp??x.time??0),
   high:+(x.high??x.h),
   low:+(x.low??x.l),
   close:+(x.close??x.c),
-  volume:+(x.volume??x.v),
-  time:+(x.openTime??x.timestamp??0)
+  volume:+(x.volume??x.v)
  }).filter(x=>
-  Number.isFinite(x.close)&&
-  Number.isFinite(x.high)&&
-  Number.isFinite(x.low)&&
-  Number.isFinite(x.volume)
- );
+  x.time>0&&x.close>0&&x.high>0&&
+  x.low>0&&Number.isFinite(x.volume)
+ ).sort((a,b)=>a.time-b.time);
 }
 
 async function piCandles(pair,tf){
@@ -166,9 +171,7 @@ async function piCandles(pair,tf){
  {
   method:'POST',
   headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({
-   pair,interval:tf,limit:120
-  })
+  body:JSON.stringify({pair,interval:tf,limit:120})
  });
  const rows=normalize(j);
  if(rows.length<55)throw Error('Insufficient Pi42 candles');
@@ -221,22 +224,22 @@ function analyze(rows){
 
  let score=0,why=[];
 
- if(bull){score+=2;why.push('Bullish EMA trend');}
- if(bear){score-=2;why.push('Bearish EMA trend');}
- if(momentum>=55){score++;why.push('Bullish RSI');}
- if(momentum<=45){score--;why.push('Bearish RSI');}
+ if(bull){score+=2;why.push('EMA bullish');}
+ if(bear){score-=2;why.push('EMA bearish');}
+ if(momentum>=55){score++;why.push('RSI bullish');}
+ if(momentum<=45){score--;why.push('RSI bearish');}
  if(vol>=1.5){
   score+=bull?1:bear?-1:0;
-  why.push('Volume expansion '+vol.toFixed(2)+'x');
+  why.push('Volume '+vol.toFixed(2)+'x');
  }
- if(breakUp){score+=2;why.push('20-candle high breakout');}
- if(breakDn){score-=2;why.push('20-candle low breakdown');}
+ if(breakUp){score+=2;why.push('High breakout');}
+ if(breakDn){score-=2;why.push('Low breakdown');}
 
  let signal='WAIT';
  if(score>=4&&bull&&momentum>=52&&(vol>=1.15||breakUp))
-  signal='LONG WATCH';
+  signal='LONG CANDIDATE';
  if(score<=-4&&bear&&momentum<=48&&(vol>=1.15||breakDn))
-  signal='SHORT WATCH';
+  signal='SHORT CANDIDATE';
 
  return {
   last,momentum,vol,e20,e50,score,
@@ -244,45 +247,65 @@ function analyze(rows){
  };
 }
 
-async function derivatives(){
- if(market!=='USDT'){
-  return {
-   text:'Unavailable for INR scanner. USDT derivatives values are not substituted.',
-   funding:null,oi:null,liq:null
-  };
+/* Align candles by timestamp, then calculate rolling beta and correlation. */
+function relativeStats(rows,btcRows){
+ const btcMap=new Map();
+ for(const x of btcRows)btcMap.set(x.time,x.close);
+
+ const aligned=[];
+ for(const x of rows){
+  if(btcMap.has(x.time)){
+   aligned.push({time:x.time,coin:x.close,btc:btcMap.get(x.time)});
+  }
  }
+ aligned.sort((a,b)=>a.time-b.time);
 
- const results=await Promise.allSettled([
-  getJson('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT'),
-  getJson('https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT'),
-  getJson('https://fapi.binance.com/fapi/v1/allForceOrders?symbol=BTCUSDT&limit=20')
- ]);
+ if(aligned.length<18)return {ready:false,n:aligned.length};
 
- const p=results[0].status==='fulfilled'?
-  +results[0].value.lastFundingRate:null;
-
- const oi=results[1].status==='fulfilled'?
-  +results[1].value.openInterest:null;
-
- const raw=results[2].status==='fulfilled'?
-  results[2].value:null;
-
- const orders=Array.isArray(raw)?raw:
-  Array.isArray(raw?.data)?raw.data:null;
-
- let long=0,short=0;
-
- if(orders){
-  for(const x of orders){
-   const value=+(x.origQty??x.executedQty??0)*
-               +(x.price??0);
-   if(x.side==='SELL')long+=value;
-   if(x.side==='BUY')short+=value;
+ const returns=[];
+ for(let i=1;i<aligned.length;i++){
+  const a=aligned[i-1],b=aligned[i];
+  if(a.coin>0&&a.btc>0){
+   returns.push({
+    coin:b.coin/a.coin-1,
+    btc:b.btc/a.btc-1
+   });
   }
  }
 
- return {funding:p,oi,liq:orders?
-  {long,short,n:orders.length}:null};
+ const sample=returns.slice(-60);
+ if(sample.length<15)return {ready:false,n:sample.length};
+
+ const mx=sample.reduce((s,x)=>s+x.coin,0)/sample.length;
+ const mb=sample.reduce((s,x)=>s+x.btc,0)/sample.length;
+ let cov=0,vb=0,vc=0;
+
+ for(const x of sample){
+  cov+=(x.coin-mx)*(x.btc-mb);
+  vb+=(x.btc-mb)**2;
+  vc+=(x.coin-mx)**2;
+ }
+
+ const beta=vb?cov/vb:0;
+ const corr=(vb&&vc)?cov/Math.sqrt(vb*vc):0;
+
+ /* Latest three candle intervals, not a single tick. */
+ const tail=aligned.slice(-4);
+ const first=tail[0],last=tail.at(-1);
+
+ const coinMove=(last.coin/first.coin-1)*100;
+ const btcMove=(last.btc/first.btc-1)*100;
+ const expected=beta*btcMove;
+ const residual=coinMove-expected;
+
+ let label='NEUTRAL';
+ if(residual>0.35)label='RELATIVE STRENGTH';
+ if(residual< -0.35)label='RELATIVE WEAKNESS';
+
+ return {
+  ready:true,n:sample.length,beta,corr,
+  coinMove,btcMove,expected,residual,label
+ };
 }
 
 function money(n){
@@ -291,131 +314,177 @@ function money(n){
  }).format(n);
 }
 
+function signed(n){
+ return (n>0?'+':'')+n.toFixed(2)+'%';
+}
+
+async function derivatives(){
+ if(market!=='USDT'){
+  return 'USDT derivatives are not substituted for INR markets. INR derivatives feed unavailable.';
+ }
+
+ const results=await Promise.allSettled([
+  getJson('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT'),
+  getJson('https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT')
+ ]);
+
+ let text='';
+
+ if(results[0].status==='fulfilled'){
+  const rate=+results[0].value.lastFundingRate;
+  text+='BTC funding: '+(rate*100).toFixed(4)+'%. ';
+  if(rate>0.0005)text+='Positive funding: longs pay shorts. ';
+  else if(rate< -0.0005)text+='Negative funding: shorts pay longs. ';
+  else text+='Funding near neutral. ';
+ }else text+='Funding unavailable. ';
+
+ if(results[1].status==='fulfilled'){
+  text+='BTC open interest snapshot: '+
+   Number(results[1].value.openInterest).toLocaleString('en-US')+
+   ' contracts. ';
+ }else text+='Open interest unavailable. ';
+
+ text+='A single snapshot does not reveal whether open interest is rising or falling.';
+ return text;
+}
+
 async function scan(){
  if(busy)return;
  busy=true;
- $('results').textContent='Fetching market data...';
- $('status').textContent='Scanning '+market+' markets...';
 
- let out=[];
+ $('status').textContent='Loading '+market+' markets...';
+ $('results').textContent='Fetching candles...';
+ $('relativeResults').textContent='Calculating BTC relationships...';
+
  const tf=$('tf').value;
  const src=$('source').value;
+ const out=[];
 
- for(const coin of coins){
-  const pair=coin+market;
-  let rows=null,used='';
+ try{
+  for(const coin of coins){
+   const pair=coin+market;
+   let rows=null,used='';
 
-  const methods=src==='pi42'?['pi42']:
-   src==='binance'?['binance']:
-   market==='INR'?['pi42']:['binance','pi42'];
+   const methods=src==='pi42'?['pi42']:
+    src==='binance'?['binance']:
+    market==='INR'?['pi42']:['binance','pi42'];
 
-  for(const method of methods){
-   if(method==='binance'&&market==='INR')continue;
-   try{
-    rows=method==='pi42'?
-     await piCandles(pair,tf):
-     await binanceCandles(pair,tf);
-    used=method;
-    break;
-   }catch(e){}
+   for(const method of methods){
+    if(method==='binance'&&market==='INR')continue;
+    try{
+     rows=method==='pi42'?
+      await piCandles(pair,tf):
+      await binanceCandles(pair,tf);
+     used=method;
+     break;
+    }catch(e){}
+   }
+
+   if(rows){
+    out.push({pair,used,rows,...analyze(rows)});
+   }else{
+    out.push({pair,error:'No usable candle data'});
+   }
+
+   $('status').textContent='Loading '+(out.length)+' / '+coins.length+' markets...';
   }
 
-  if(rows){
-   out.push({pair,used,...analyze(rows)});
-  }else{
-   out.push({pair,error:'No usable live candle data'});
+  const valid=out.filter(x=>!x.error);
+  const btc=valid.find(x=>x.pair==='BTC'+market);
+  const btcRows=btc?.rows||[];
+
+  const relative=valid.filter(x=>x.pair!=='BTC'+market)
+   .map(x=>({...x,rel:relativeStats(x.rows,btcRows)}))
+   .sort((a,b)=>(b.rel.residual??-999)-(a.rel.residual??-999));
+
+  const longs=valid.filter(x=>x.signal==='LONG CANDIDATE');
+  const shorts=valid.filter(x=>x.signal==='SHORT CANDIDATE');
+
+  $('count').textContent=valid.length;
+  $('longs').textContent=longs.length;
+  $('shorts').textContent=shorts.length;
+
+  const bias=btc?
+   btc.bull?'Bullish':btc.bear?'Bearish':'Mixed':
+   'Unavailable';
+
+  $('btcBias').textContent=bias;
+
+  const up=valid.filter(x=>x.bull).length;
+  const down=valid.filter(x=>x.bear).length;
+
+  $('macro').innerHTML='BTC trend: <b>'+bias+
+   '</b>. Bullish coin trends: '+up+
+   '. Bearish coin trends: '+down+
+   '. This describes current candle conditions, not future direction.';
+
+  const ready=relative.filter(x=>x.rel.ready);
+  const strong=ready.filter(x=>x.rel.label==='RELATIVE STRENGTH').slice(0,5);
+  const weak=ready.filter(x=>x.rel.label==='RELATIVE WEAKNESS')
+   .sort((a,b)=>a.rel.residual-b.rel.residual).slice(0,5);
+
+  $('relativeSummary').innerHTML=
+   'BTC is '+bias+'. Comparing the latest three candle intervals against each coin’s rolling beta expectation. Positive residual means outperformance; negative residual means underperformance.';
+
+  let rh='';
+  for(const x of [...strong,...weak]){
+   const r=x.rel;
+   const cls=r.label==='RELATIVE STRENGTH'?'long':'short';
+
+   rh+='<div class="coin"><div><b>'+x.pair+'</b>'+
+    '<div class="muted">Coin move: '+signed(r.coinMove)+
+    ' · BTC move: '+signed(r.btcMove)+'</div>'+
+    '<div class="muted">Beta expected: '+signed(r.expected)+
+    ' · Difference: '+signed(r.residual)+'</div>'+
+    '<div class="muted">Rolling beta: '+r.beta.toFixed(2)+
+    ' · Correlation: '+r.corr.toFixed(2)+
+    ' · Sample: '+r.n+' intervals</div></div>'+
+    '<span class="pill '+cls+'">'+r.label+'</span></div>';
   }
+
+  $('relativeResults').innerHTML=rh||
+   'No strong relative differences found, or insufficient synchronized candle history.';
+
+  /* Show all coin signals, with BTC relationship evidence. */
+  const ranked=valid.slice().sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
+  let html='';
+
+  for(const x of ranked){
+   const rel=relative.find(y=>y.pair===x.pair)?.rel;
+   const cls=x.signal==='LONG CANDIDATE'?'long':
+    x.signal==='SHORT CANDIDATE'?'short':'wait';
+
+   html+='<div class="coin"><div style="min-width:0">'+
+    '<b>'+x.pair+' · '+x.used.toUpperCase()+'</b>'+
+    '<div class="price">'+(market==='INR'?'₹':'$')+
+    money(x.last)+'</div>'+
+    '<div class="muted">RSI '+x.momentum.toFixed(1)+
+    ' · Volume '+x.vol.toFixed(2)+'x · Score '+x.score+'</div>'+
+    '<div class="muted">'+(rel?.ready?
+     rel.label+' · Beta '+rel.beta.toFixed(2)+
+     ' · BTC correlation '+rel.corr.toFixed(2):
+     'BTC relationship unavailable')+'</div>'+
+    '<div class="muted">'+(x.why.join(' · ')||'No strong confirmation')+
+    '</div></div><span class="pill '+cls+'">'+x.signal+'</span></div>';
+  }
+
+  for(const x of out.filter(x=>x.error)){
+   html+='<div class="coin"><b>'+x.pair+
+    '</b><span class="pill wait">NO DATA</span></div>';
+  }
+
+  $('results').innerHTML=html||'No market data received.';
+  $('derivatives').textContent=await derivatives();
+
+  $('status').textContent='Scan complete: '+valid.length+
+   ' pairs loaded; '+ready.length+
+   ' BTC relationships calculated.';
+
+ }catch(e){
+  $('status').textContent='Scan error: '+e.message;
+ }finally{
+  busy=false;
  }
-
- const valid=out.filter(x=>!x.error);
- const btc=valid.find(x=>x.pair==='BTC'+market);
- const ups=valid.filter(x=>x.bull).length;
- const downs=valid.filter(x=>x.bear).length;
-
- const bias=btc?
-  btc.bull?'Bullish':btc.bear?'Bearish':'Mixed':
-  'Unavailable';
-
- $('btcBias').textContent=bias;
- $('count').textContent=valid.length;
- $('signals').textContent=valid.filter(
-  x=>x.signal!=='WAIT'
- ).length;
-
- $('macro').innerHTML=
-  'BTC trend: <b>'+bias+'</b>. Across loaded coins: '+
-  ups+' bullish trends and '+downs+
-  ' bearish trends. These are observed candle conditions, not proof of future direction.';
-
- valid.sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
-
- let html='';
-
- for(const x of valid){
-  const cls=x.signal==='LONG WATCH'?'long':
-   x.signal==='SHORT WATCH'?'short':'wait';
-
-  html+='<div class="coin"><div style="min-width:0">'+
-   '<b>'+x.pair+' · '+x.used.toUpperCase()+'</b>'+
-   '<div class="price">'+(market==='INR'?'₹':'$')+
-   money(x.last)+'</div>'+
-   '<div class="muted">RSI '+x.momentum.toFixed(1)+
-   ' · Volume '+x.vol.toFixed(2)+'x · Score '+x.score+
-   '</div><div class="muted">'+
-   (x.why.join(' · ')||'No strong confirming factor')+
-   '</div></div><span class="pill '+cls+'">'+
-   x.signal+'</span></div>';
- }
-
- for(const x of out.filter(x=>x.error)){
-  html+='<div class="coin"><div><b>'+x.pair+
-   '</b><div class="muted">'+x.error+
-   '</div></div><span class="pill wait">NO DATA</span></div>';
- }
-
- $('results').innerHTML=html||'No data received.';
-
- const d=await derivatives();
- let dt='';
-
- if(d.funding!==null){
-  dt+='BTC funding: <b>'+
-   (d.funding*100).toFixed(4)+
-   '%</b> (latest published rate). ';
- }else dt+='Funding unavailable. ';
-
- if(d.oi!==null){
-  dt+='Open interest: <b>'+
-   Number(d.oi).toLocaleString('en-US')+
-   '</b> contracts (snapshot, not a change measurement). ';
- }else dt+='Open interest unavailable. ';
-
- if(d.liq){
-  dt+='Recent force-order snapshot: '+d.liq.n+
-   ' records. Estimated long liquidation notional: $'+
-   d.liq.long.toFixed(0)+
-   '; short liquidation notional: $'+
-   d.liq.short.toFixed(0)+'. ';
- }else{
-  dt+='Liquidation feed unavailable. No cascade conclusion. ';
- }
-
- dt+=d.text||'';
-
- if(d.funding!==null){
-  if(d.funding>0.0005)
-   dt+='Positive funding: longs pay shorts. This does not prove crowded longs.';
-  else if(d.funding< -0.0005)
-   dt+='Negative funding: shorts pay longs. This does not prove crowded shorts.';
-  else dt+='Funding is near neutral.';
- }
-
- $('derivatives').innerHTML=dt;
-
- $('status').textContent='Scan complete: '+valid.length+
-  ' pairs with usable candles.';
-
- busy=false;
 }
 
 function toggleAuto(){
