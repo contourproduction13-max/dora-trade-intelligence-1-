@@ -9,27 +9,32 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#09111e;color:#edf4ff;font:14px Arial,sans-serif}
-main{max-width:1000px;margin:auto;padding:14px}
+main{max-width:1100px;margin:auto;padding:13px}
 header{font-size:24px;font-weight:800}
 header span{color:#74c8ff}
 .sub,.muted{color:#9aacc4;font-size:12px;line-height:1.5}
-.panel{background:#121f32;border:1px solid #2a3b54;border-radius:15px;padding:15px;margin-top:14px}
+.panel{background:#121f32;border:1px solid #2a3b54;border-radius:15px;padding:14px;margin-top:13px}
 h2{font-size:16px;margin:0 0 12px}
-.row{display:flex;gap:9px;flex-wrap:wrap}
+h3{font-size:13px;margin:12px 0 7px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1}
-button,select{background:#0a1728;color:white;border:1px solid #3b506d;border-radius:10px;padding:12px;font-weight:700}
+button,select{background:#0a1728;color:white;border:1px solid #3b506d;border-radius:10px;padding:11px;font-weight:700}
 button{cursor:pointer;background:#18577c}
 button.active{background:#087b70}
+button.danger{background:#74333b}
+button:disabled{opacity:.4}
 select{width:100%}
 label{display:block;color:#9aacc4;font-size:11px;margin:0 0 6px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:#0a1728;border-radius:10px;padding:11px}
+.stat{background:#0a1728;border-radius:10px;padding:11px;min-width:0}
 .stat small{color:#9aacc4}
-.stat b{display:block;margin-top:6px;font-size:17px}
-.coin{border-top:1px solid #2a3b54;padding:13px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.tag{font-size:10px;font-weight:800;padding:5px 8px;border-radius:7px;border:1px solid transparent;white-space:nowrap}
+.stat b{display:block;margin-top:6px;font-size:17px;overflow-wrap:anywhere}
+.note{padding:10px;background:#0a1728;border-radius:10px;margin-top:9px;color:#c3d2e5;font-size:12px;line-height:1.6}
+.coin{border-top:1px solid #2a3b54;padding:12px 0;display:flex;justify-content:space-between;gap:9px;align-items:center}
+.coin>div{min-width:0}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:10px;font-weight:800;padding:5px 7px;border-radius:7px;border:1px solid transparent}
 .cat-btc{background:#49232c;color:#ff9aa3;border-color:#88404c}
 .cat-eth{background:#123b31;color:#75e2b5;border-color:#28785d}
 .cat-sol{background:#30234d;color:#c9a8ff;border-color:#67499b}
@@ -45,15 +50,20 @@ label{display:block;color:#9aacc4;font-size:11px;margin:0 0 6px}
 .short{background:#49232c;color:#ff9aa3}
 .wait{background:#44371f;color:#ffd27c}
 .price{font-size:16px;font-weight:bold;margin-top:5px}
-.note{padding:10px;background:#0a1728;border-radius:10px;margin-top:9px;color:#c3d2e5;font-size:12px;line-height:1.6}
+.smallbtn{padding:7px 9px;font-size:11px;margin-top:7px}
+.green{color:#54e2ae}.red{color:#ff9aa3}
 footer{padding:15px 2px;color:#8ea1ba;font-size:11px;line-height:1.6}
-@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:11px}}
+@media(max-width:520px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ main{padding:10px}
+ header{font-size:21px}
+}
 </style>
 </head>
 <body>
 <main>
 <header>DORA <span>TRADE INTELLIGENCE</span></header>
-<div class="sub">BTC relationship intelligence · INR + USDT · Market analysis</div>
+<div class="sub">Market relationships · Relative strength · Virtual trading laboratory</div>
 
 <section class="panel">
 <h2>Market scanner</h2>
@@ -76,9 +86,52 @@ footer{padding:15px 2px;color:#8ea1ba;font-size:11px;line-height:1.6}
 </div>
 <div class="row" style="margin-top:12px">
 <button onclick="scan()">SCAN ALL MARKETS</button>
-<button id="auto" onclick="toggleAuto()">AUTO SCAN OFF</button>
+<button id="autoScan" onclick="toggleScan()">AUTO SCAN OFF</button>
 </div>
 <div id="status" class="sub" style="margin-top:10px">Ready to scan.</div>
+</section>
+
+<section class="panel">
+<h2>Virtual trader</h2>
+<div class="sub">Simulated trades only. No real exchange orders.</div>
+<div class="stats" style="margin-top:10px">
+<div class="stat"><small>Virtual balance</small><b id="balance">₹1,00,000</b></div>
+<div class="stat"><small>Equity</small><b id="equity">₹1,00,000</b></div>
+<div class="stat"><small>Total P/L</small><b id="totalPnl">₹0</b></div>
+<div class="stat"><small>Open positions</small><b id="openCount">0 / 5</b></div>
+<div class="stat"><small>Wins / Losses</small><b id="winLoss">0 / 0</b></div>
+<div class="stat"><small>Closed trades</small><b id="closedCount">0</b></div>
+</div>
+<div class="row" style="margin-top:12px">
+<button id="paperToggle" onclick="togglePaper()">AUTO PAPER TRADING OFF</button>
+<button class="danger" onclick="resetPaper()">RESET PAPER ACCOUNT</button>
+</div>
+<div class="note" id="paperStatus">
+Automatic paper trading is OFF. Turn it on to allow qualifying scanner signals to open simulated trades.
+</div>
+<div class="grid" style="margin-top:12px">
+<div><label>RISK PER TRADE (% OF EQUITY)</label>
+<select id="riskPct">
+<option value="0.5">0.5%</option>
+<option value="1" selected>1%</option>
+<option value="1.5">1.5%</option>
+<option value="2">2%</option>
+</select></div>
+<div><label>POSITION SIZE (% OF EQUITY)</label>
+<select id="sizePct">
+<option value="5">5%</option>
+<option value="10" selected>10%</option>
+<option value="15">15%</option>
+<option value="20">20%</option>
+</select></div>
+</div>
+<div class="note">
+Each paper trade uses a simulated 1.5% stop-loss and 3% take-profit by default. Estimated fees and slippage are included. Risk settings are experimental, not optimized.
+</div>
+<h3>Open virtual positions</h3>
+<div id="openPositions" class="muted">No open positions.</div>
+<h3>Recent closed trades</h3>
+<div id="closedPositions" class="muted">No closed trades yet.</div>
 </section>
 
 <section class="panel">
@@ -101,13 +154,13 @@ footer{padding:15px 2px;color:#8ea1ba;font-size:11px;line-height:1.6}
 
 <section class="panel">
 <h2>23-coin relationship map</h2>
-<div class="sub">First colour = ecosystem category. Second colour = live movement group. Updated after each scan.</div>
-<div id="coinMap" class="note">Scan markets to build the two-colour map.</div>
+<div class="sub">First colour = ecosystem category. Second colour = movement group.</div>
+<div id="coinMap" class="note">Scan markets to build the map.</div>
 </section>
 
 <section class="panel">
 <h2>Trade candidates</h2>
-<div class="sub">Only setups with multiple confirming conditions are displayed as candidates.</div>
+<div class="sub">A candidate is not a guaranteed trade. Automatic paper trading requires the switch above to be ON.</div>
 <div id="results" style="margin-top:10px">Press Scan All Markets.</div>
 </section>
 
@@ -120,19 +173,18 @@ footer{padding:15px 2px;color:#8ea1ba;font-size:11px;line-height:1.6}
 <h2>How DORA decides</h2>
 <div class="note">
 • BTC and coin percentage movements.<br>
-• Rolling beta: expected coin movement relative to BTC.<br>
-• Correlation: how consistently the two markets move together.<br>
-• Relative strength or weakness beyond beta expectation.<br>
+• Rolling beta and correlation.<br>
+• Relative strength and weakness beyond beta expectation.<br>
 • EMA 20 and EMA 50 trend confirmation.<br>
 • RSI 14 momentum confirmation.<br>
 • Volume expansion and 20-candle breakout.<br>
-• Long/short candidate only when multiple conditions agree.<br><br>
-A relative-strength reading is not automatically a long signal. A relative-weakness reading is not automatically a short signal.
+• Multiple conditions must agree before a candidate appears.<br><br>
+Relative strength alone does not mean LONG. Relative weakness alone does not mean SHORT.
 </div>
 </section>
 
 <footer>
-Research tool only. Signals are not guarantees. Historical relationships can change suddenly. No automatic orders or withdrawals. Verify exchange prices and execution before making any decision.
+Research and simulation tool only. Historical relationships can change. Paper fills are approximations and do not reproduce live order-book execution, latency or partial fills. No real-money orders are placed.
 </footer>
 </main>
 
@@ -144,22 +196,41 @@ const coins=[
 'APT','HBAR','UNI','SUI'
 ];
 
-let market='INR',timer=null,busy=false;
+const STORE='dora_paper_trader_v1';
+let market='INR',scanTimer=null,busy=false;
+let paper=null;
+let latestMarkets=[];
 const $=id=>document.getElementById(id);
 
+function loadPaper(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORE));
+  if(saved&&Number.isFinite(saved.balance)&&Array.isArray(saved.open)&&Array.isArray(saved.closed)){
+   paper=saved;
+  }
+ }catch(e){}
+ if(!paper){
+  paper={
+   initial:100000,balance:100000,open:[],closed:[],
+   enabled:false,totalFees:0
+  };
+ }
+ savePaper();
+}
+function savePaper(){
+ localStorage.setItem(STORE,JSON.stringify(paper));
+}
 function setMarket(m){
  market=m;
  $('inr').classList.toggle('active',m==='INR');
  $('usdt').classList.toggle('active',m==='USDT');
  $('status').textContent='Selected '+m+'. Scan again.';
 }
-
 async function getJson(url,opts){
  const r=await fetch(url,opts);
  if(!r.ok)throw Error('HTTP '+r.status);
  return r.json();
 }
-
 function normalize(data){
  let d=data?.data??data?.result??data;
  if(!Array.isArray(d))return [];
@@ -169,40 +240,30 @@ function normalize(data){
   time:+(x.openTime??x.timestamp??x.time??0),
   high:+(x.high??x.h),low:+(x.low??x.l),
   close:+(x.close??x.c),volume:+(x.volume??x.v)
- }).filter(x=>
-  x.time>0&&x.close>0&&x.high>0&&x.low>0&&Number.isFinite(x.volume)
- ).sort((a,b)=>a.time-b.time);
+ }).filter(x=>x.time>0&&x.close>0&&x.high>0&&x.low>0&&Number.isFinite(x.volume))
+ .sort((a,b)=>a.time-b.time);
 }
-
 async function piCandles(pair,tf){
- const j=await getJson(
- 'https://api.pi42.com/v1/market/klines?priceType=LAST_PRICE',
- {
-  method:'POST',
-  headers:{'Content-Type':'application/json'},
+ const j=await getJson('https://api.pi42.com/v1/market/klines?priceType=LAST_PRICE',{
+  method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({pair,interval:tf,limit:120})
  });
  const rows=normalize(j);
  if(rows.length<55)throw Error('Insufficient Pi42 candles');
  return rows;
 }
-
 async function binanceCandles(pair,tf){
- const j=await getJson(
- 'https://data-api.binance.vision/api/v3/klines?symbol='+pair+'&interval='+tf+'&limit=120'
- );
+ const j=await getJson('https://data-api.binance.vision/api/v3/klines?symbol='+pair+'&interval='+tf+'&limit=120');
  const rows=normalize(j);
  if(rows.length<55)throw Error('Insufficient Binance candles');
  return rows;
 }
-
 function ema(v,p){
  const k=2/(p+1);
  let n=v.slice(0,p).reduce((a,b)=>a+b,0)/p;
  for(let i=p;i<v.length;i++)n=v[i]*k+n*(1-k);
  return n;
 }
-
 function rsi(v){
  let g=0,l=0;
  for(let i=v.length-14;i<v.length;i++){
@@ -212,19 +273,15 @@ function rsi(v){
  if(!l)return g?100:50;
  return 100-100/(1+g/l);
 }
-
 function analyze(rows){
- const c=rows.map(x=>x.close);
- const last=c.at(-1);
- const e20=ema(c,20),e50=ema(c,50);
- const momentum=rsi(c);
+ const c=rows.map(x=>x.close),last=c.at(-1);
+ const e20=ema(c,20),e50=ema(c,50),momentum=rsi(c);
  const old=rows.slice(-21,-1);
  const avg=old.reduce((s,x)=>s+x.volume,0)/old.length;
  const vol=rows.at(-1).volume/Math.max(avg,1e-12);
  const hi=Math.max(...old.map(x=>x.high));
  const lo=Math.min(...old.map(x=>x.low));
- const bull=e20>e50&&last>e20;
- const bear=e20<e50&&last<e20;
+ const bull=e20>e50&&last>e20,bear=e20<e50&&last<e20;
  const breakUp=last>hi,breakDn=last<lo;
  let score=0,why=[];
  if(bull){score+=2;why.push('EMA bullish');}
@@ -242,23 +299,16 @@ function analyze(rows){
  if(score<=-4&&bear&&momentum<=48&&(vol>=1.15||breakDn))signal='SHORT CANDIDATE';
  return {last,momentum,vol,e20,e50,score,signal,why,bull,bear};
 }
-
-/* Align candles by timestamp, then calculate rolling beta and correlation. */
 function relativeStats(rows,btcRows){
- const btcMap=new Map();
- for(const x of btcRows)btcMap.set(x.time,x.close);
- const aligned=[];
- for(const x of rows){
-  if(btcMap.has(x.time))aligned.push({time:x.time,coin:x.close,btc:btcMap.get(x.time)});
- }
- aligned.sort((a,b)=>a.time-b.time);
+ const btcMap=new Map(btcRows.map(x=>[x.time,x.close]));
+ const aligned=rows.filter(x=>btcMap.has(x.time))
+  .map(x=>({time:x.time,coin:x.close,btc:btcMap.get(x.time)}))
+  .sort((a,b)=>a.time-b.time);
  if(aligned.length<18)return {ready:false,n:aligned.length};
  const returns=[];
  for(let i=1;i<aligned.length;i++){
   const a=aligned[i-1],b=aligned[i];
-  if(a.coin>0&&a.btc>0){
-   returns.push({coin:b.coin/a.coin-1,btc:b.btc/a.btc-1});
-  }
+  returns.push({coin:b.coin/a.coin-1,btc:b.btc/a.btc-1});
  }
  const sample=returns.slice(-60);
  if(sample.length<15)return {ready:false,n:sample.length};
@@ -267,76 +317,58 @@ function relativeStats(rows,btcRows){
  let cov=0,vb=0,vc=0;
  for(const x of sample){
   cov+=(x.coin-mx)*(x.btc-mb);
-  vb+=(x.btc-mb)**2;
-  vc+=(x.coin-mx)**2;
+  vb+=(x.btc-mb)**2;vc+=(x.coin-mx)**2;
  }
  const beta=vb?cov/vb:0;
- const corr=(vb&&vc)?cov/Math.sqrt(vb*vc):0;
- const tail=aligned.slice(-4);
- const first=tail[0],last=tail.at(-1);
+ const corr=vb&&vc?cov/Math.sqrt(vb*vc):0;
+ const tail=aligned.slice(-4),first=tail[0],last=tail.at(-1);
  const coinMove=(last.coin/first.coin-1)*100;
  const btcMove=(last.btc/first.btc-1)*100;
- const expected=beta*btcMove;
- const residual=coinMove-expected;
+ const expected=beta*btcMove,residual=coinMove-expected;
  let label='NEUTRAL';
  if(residual>0.35)label='RELATIVE STRENGTH';
  if(residual< -0.35)label='RELATIVE WEAKNESS';
  return {ready:true,n:sample.length,beta,corr,coinMove,btcMove,expected,residual,label};
 }
-
-/* Fixed ecosystem categories. */
 function categoryTags(coin){
- const tags=[];
- if(['BTC','BCH','LTC'].includes(coin))tags.push(['BTC family','cat-btc']);
- if(['ETH','ARB','OP','UNI'].includes(coin))tags.push(['ETH ecosystem','cat-eth']);
- if(['SOL'].includes(coin))tags.push(['SOL ecosystem','cat-sol']);
- if(['BNB'].includes(coin))tags.push(['BNB ecosystem','cat-bnb']);
- if(['ADA','AVAX','DOT','NEAR','ATOM','APT','SUI','HBAR','TRX'].includes(coin))tags.push(['Layer 1','cat-other']);
- if(['XRP','DOGE','LINK','INJ','FIL'].includes(coin))tags.push(['Other networks','cat-other']);
- if(!tags.length)tags.push(['Other','cat-other']);
- return tags;
+ if(['BTC','BCH','LTC'].includes(coin))return [['BTC family','cat-btc']];
+ if(['ETH','ARB','OP','UNI'].includes(coin))return [['ETH ecosystem','cat-eth']];
+ if(coin==='SOL')return [['SOL ecosystem','cat-sol']];
+ if(coin==='BNB')return [['BNB ecosystem','cat-bnb']];
+ if(['ADA','AVAX','DOT','NEAR','ATOM','APT','SUI','HBAR','TRX'].includes(coin))return [['Layer 1','cat-other']];
+ return [['Other networks','cat-other']];
 }
-
-/* Dynamic movement colour uses rolling correlation with BTC. */
 function movementGroup(rel){
  if(!rel?.ready)return {name:'No sync data',cls:'move-na'};
- const c=rel.corr;
- if(c>=0.65)return {name:'Move A · BTC-like',cls:'move-a'};
- if(c>=0.25)return {name:'Move B · partly aligned',cls:'move-b'};
- if(c> -0.25)return {name:'Move C · independent',cls:'move-c'};
+ if(rel.corr>=0.65)return {name:'Move A · BTC-like',cls:'move-a'};
+ if(rel.corr>=0.25)return {name:'Move B · partly aligned',cls:'move-b'};
+ if(rel.corr> -0.25)return {name:'Move C · independent',cls:'move-c'};
  return {name:'Move D · inverse',cls:'move-d'};
 }
-
 function money(n){
- return new Intl.NumberFormat('en-IN',{
-  maximumFractionDigits:market==='INR'?2:6
- }).format(n);
+ return new Intl.NumberFormat('en-IN',{maximumFractionDigits:market==='INR'?2:6}).format(n);
 }
+function currency(){return market==='INR'?'₹':'$';}
 function signed(n){return (n>0?'+':'')+n.toFixed(2)+'%';}
 
 function renderCoinMap(valid,relative){
  const byPair=new Map(relative.map(x=>[x.pair,x.rel]));
- const currency=market==="INR"?"₹":"$";
  let html='';
  for(const coin of coins){
-  const pair=coin+market;
-  const item=valid.find(x=>x.pair===pair);
+  const pair=coin+market,item=valid.find(x=>x.pair===pair);
   const rel=byPair.get(pair);
   const movement=coin==='BTC'?{name:'BTC benchmark',cls:'move-a'}:movementGroup(rel);
   const cats=categoryTags(coin).map(t=>'<span class="tag '+t[1]+'">'+t[0]+'</span>').join('');
   const latest=item?signed((item.rows.at(-1).close/item.rows.at(-2).close-1)*100)+' latest candle':'Market data unavailable';
   html+='<div class="coin"><div><b>'+pair+'</b><div class="tags">'+cats+
    '<span class="tag '+movement.cls+'">'+movement.name+'</span></div>'+
-   '<div class="muted">'+(item?'Price '+currency+money(item.last)+' · '+latest:latest)+'</div>'+
-   '</div><span class="pill '+(item?'long':'wait')+'">'+(item?'LOADED':'NO DATA')+'</span></div>';
+   '<div class="muted">'+(item?'Price '+currency()+money(item.last)+' · '+latest:latest)+'</div></div>'+
+   '<span class="pill '+(item?'long':'wait')+'">'+(item?'LOADED':'NO DATA')+'</span></div>';
  }
  $('coinMap').innerHTML=html;
 }
-
 async function derivatives(){
- if(market!=='USDT'){
-  return 'USDT derivatives are not substituted for INR markets. INR derivatives feed unavailable.';
- }
+ if(market!=='USDT')return 'USDT derivatives are not substituted for INR markets. INR derivatives feed unavailable.';
  const results=await Promise.allSettled([
   getJson('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT'),
   getJson('https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT')
@@ -349,11 +381,151 @@ async function derivatives(){
   else if(rate< -0.0005)text+='Negative funding: shorts pay longs. ';
   else text+='Funding near neutral. ';
  }else text+='Funding unavailable. ';
- if(results[1].status==='fulfilled'){
+ if(results[1].status==='fulfilled')
   text+='BTC open interest snapshot: '+Number(results[1].value.openInterest).toLocaleString('en-US')+' contracts. ';
- }else text+='Open interest unavailable. ';
- text+='A single snapshot does not reveal whether open interest is rising or falling.';
- return text;
+ else text+='Open interest unavailable. ';
+ return text+'A single snapshot does not show whether open interest is rising or falling.';
+}
+
+/* PAPER TRADER */
+const FEE_RATE=0.001;
+const SLIPPAGE=0.0005;
+const STOP_PCT=0.015;
+const TARGET_PCT=0.03;
+const MAX_OPEN=5;
+
+function estimatedEquity(){
+ return paper.balance+paper.open.reduce((s,p)=>s+p.margin+pnlNow(p),0);
+}
+function pnlNow(p){
+ const mark=p.lastPrice||p.entry;
+ const raw=p.side==='LONG'?(mark-p.entry)*p.qty:(p.entry-mark)*p.qty;
+ const exitFee=mark*p.qty*FEE_RATE;
+ return raw-exitFee;
+}
+function openPaperTrade(item,manual=false){
+ if(!item||!Number.isFinite(item.last)||item.last<=0)return 'No valid market price.';
+ if(paper.open.length>=MAX_OPEN)return 'Maximum five open positions reached.';
+ if(paper.open.some(p=>p.pair===item.pair))return 'This coin already has an open position.';
+ if(item.signal!=='LONG CANDIDATE'&&item.signal!=='SHORT CANDIDATE')return 'No confirmed scanner candidate.';
+ const equity=Math.max(0,estimatedEquity());
+ const risk=equity*(+$('riskPct').value/100);
+ const margin=equity*(+$('sizePct').value/100);
+ const stopDistance=item.last*STOP_PCT;
+ const qty=Math.min(margin/item.last,risk/stopDistance);
+ if(!Number.isFinite(qty)||qty<=0)return 'Position size unavailable.';
+ const side=item.signal.startsWith('LONG')?'LONG':'SHORT';
+ const entry=item.last*(side==='LONG'?1+SLIPPAGE:1-SLIPPAGE);
+ const stop=entry*(side==='LONG'?1-STOP_PCT:1+STOP_PCT);
+ const target=entry*(side==='LONG'?1+TARGET_PCT:1-TARGET_PCT);
+ const usedMargin=entry*qty;
+ const entryFee=usedMargin*FEE_RATE;
+ if(usedMargin+entryFee>paper.balance)return 'Insufficient virtual balance.';
+ paper.balance-=entryFee;
+ paper.totalFees+=entryFee;
+ paper.open.push({
+  id:Date.now()+'_'+Math.random().toString(36).slice(2,7),
+  pair:item.pair,side,entry,lastPrice:item.last,qty,margin:usedMargin,
+  stop,target,entryFee,openedAt:new Date().toISOString(),
+  signalScore:item.score,manual
+ });
+ savePaper();renderPaper();
+ return side+' paper position opened for '+item.pair+'.';
+}
+function closePaperTrade(id,price,reason){
+ const i=paper.open.findIndex(p=>p.id===id);
+ if(i<0)return;
+ const p=paper.open[i];
+ const exit=price*(p.side==='LONG'?1-SLIPPAGE:1+SLIPPAGE);
+ const gross=p.side==='LONG'?(exit-p.entry)*p.qty:(p.entry-exit)*p.qty;
+ const exitFee=exit*p.qty*FEE_RATE;
+ const net=gross-p.entryFee-exitFee;
+ const proceeds=p.margin+gross-exitFee;
+ paper.balance+=Math.max(0,proceeds);
+ paper.totalFees+=exitFee;
+ paper.closed.unshift({
+  ...p,exit,reason,gross,exitFee,net,
+  closedAt:new Date().toISOString()
+ });
+ paper.open.splice(i,1);
+ paper.closed=paper.closed.slice(0,200);
+ savePaper();renderPaper();
+}
+function updatePaperPrices(valid){
+ const byPair=new Map(valid.map(x=>[x.pair,x]));
+ for(const p of [...paper.open]){
+  const item=byPair.get(p.pair);
+  if(!item)continue;
+  p.lastPrice=item.last;
+  const candle=item.rows.at(-1);
+  let hitStop=false,hitTarget=false;
+  if(p.side==='LONG'){
+   hitStop=candle.low<=p.stop;
+   hitTarget=candle.high>=p.target;
+  }else{
+   hitStop=candle.high>=p.stop;
+   hitTarget=candle.low<=p.target;
+  }
+  /* If both levels are touched in one candle, assume stop first. */
+  if(hitStop)closePaperTrade(p.id,p.stop,'STOP LOSS');
+  else if(hitTarget)closePaperTrade(p.id,p.target,'TAKE PROFIT');
+ }
+ savePaper();renderPaper();
+}
+function autoPaper(valid){
+ if(!paper.enabled)return;
+ const ranked=valid.filter(x=>x.signal!=='WAIT')
+  .sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
+ for(const item of ranked){
+  if(paper.open.length>=MAX_OPEN)break;
+  if(paper.open.some(p=>p.pair===item.pair))continue;
+  openPaperTrade(item);
+ }
+}
+function renderPaper(){
+ const equity=estimatedEquity();
+ const totalPnl=equity-paper.initial;
+ const wins=paper.closed.filter(x=>x.net>0).length;
+ const losses=paper.closed.filter(x=>x.net<=0).length;
+ $('balance').textContent=currency()+money(paper.balance);
+ $('equity').textContent=currency()+money(equity);
+ $('totalPnl').textContent=(totalPnl>=0?'+':'')+currency()+money(totalPnl);
+ $('totalPnl').className=totalPnl>=0?'green':'red';
+ $('openCount').textContent=paper.open.length+' / '+MAX_OPEN;
+ $('winLoss').textContent=wins+' / '+losses;
+ $('closedCount').textContent=paper.closed.length;
+ $('paperToggle').textContent=paper.enabled?'AUTO PAPER TRADING ON':'AUTO PAPER TRADING OFF';
+ $('paperToggle').classList.toggle('active',paper.enabled);
+ $('paperStatus').textContent=paper.enabled?
+  'Automatic paper trading is ON. DORA may open qualifying scanner candidates, up to five positions.':
+  'Automatic paper trading is OFF. Existing positions are still monitored during scans.';
+ $('openPositions').innerHTML=paper.open.length?paper.open.map(p=>{
+  const pnl=pnlNow(p);
+  return '<div class="coin"><div><b>'+p.pair+' · '+p.side+'</b>'+
+   '<div class="muted">Entry '+currency()+money(p.entry)+' · Mark '+currency()+money(p.lastPrice)+'</div>'+
+   '<div class="muted">Stop '+currency()+money(p.stop)+' · Target '+currency()+money(p.target)+'</div>'+
+   '<div class="'+(pnl>=0?'green':'red')+'">Unrealized P/L: '+(pnl>=0?'+':'')+currency()+money(pnl)+'</div></div>'+
+   '<button class="smallbtn danger" onclick="manualClose(\''+p.id+'\')">CLOSE</button></div>';
+ }).join(''):'No open positions.';
+ $('closedPositions').innerHTML=paper.closed.length?paper.closed.slice(0,10).map(p=>
+  '<div class="coin"><div><b>'+p.pair+' · '+p.side+'</b>'+
+  '<div class="muted">'+p.reason+' · '+new Date(p.closedAt).toLocaleString()+'</div></div>'+
+  '<b class="'+(p.net>=0?'green':'red')+'">'+(p.net>=0?'+':'')+currency()+money(p.net)+'</b></div>'
+ ).join(''):'No closed trades yet.';
+}
+function manualClose(id){
+ const p=paper.open.find(x=>x.id===id);
+ if(!p)return;
+ closePaperTrade(id,p.lastPrice||p.entry,'MANUAL CLOSE');
+}
+function togglePaper(){
+ paper.enabled=!paper.enabled;
+ savePaper();renderPaper();
+}
+function resetPaper(){
+ if(!confirm('Reset the virtual account to ₹1,00,000 and erase all paper trades?'))return;
+ paper={initial:100000,balance:100000,open:[],closed:[],enabled:false,totalFees:0};
+ savePaper();renderPaper();
 }
 
 async function scan(){
@@ -379,82 +551,86 @@ async function scan(){
    else out.push({pair,error:'No usable candle data'});
    $('status').textContent='Loading '+out.length+' / '+coins.length+' markets...';
   }
-
   const valid=out.filter(x=>!x.error);
   const btc=valid.find(x=>x.pair==='BTC'+market);
   const btcRows=btc?.rows||[];
   const relative=valid.filter(x=>x.pair!=='BTC'+market)
    .map(x=>({...x,rel:relativeStats(x.rows,btcRows)}))
    .sort((a,b)=>(b.rel.residual??-999)-(a.rel.residual??-999));
-
   const longs=valid.filter(x=>x.signal==='LONG CANDIDATE');
   const shorts=valid.filter(x=>x.signal==='SHORT CANDIDATE');
   $('count').textContent=valid.length;
   $('longs').textContent=longs.length;
   $('shorts').textContent=shorts.length;
-
   const bias=btc?(btc.bull?'Bullish':btc.bear?'Bearish':'Mixed'):'Unavailable';
   $('btcBias').textContent=bias;
-  const up=valid.filter(x=>x.bull).length;
-  const down=valid.filter(x=>x.bear).length;
-  $('macro').innerHTML='BTC trend: <b>'+bias+'</b>. Bullish coin trends: '+up+
-   '. Bearish coin trends: '+down+'. This describes current candle conditions, not future direction.';
-
+  $('macro').innerHTML='BTC trend: <b>'+bias+'</b>. Bullish coin trends: '+
+   valid.filter(x=>x.bull).length+'. Bearish coin trends: '+valid.filter(x=>x.bear).length+
+   '. This describes current candle conditions, not future direction.';
   const ready=relative.filter(x=>x.rel.ready);
   const strong=ready.filter(x=>x.rel.label==='RELATIVE STRENGTH').slice(0,5);
   const weak=ready.filter(x=>x.rel.label==='RELATIVE WEAKNESS')
    .sort((a,b)=>a.rel.residual-b.rel.residual).slice(0,5);
-
   $('relativeSummary').innerHTML='BTC is '+bias+
-   '. Comparing the latest three candle intervals against each coin’s rolling beta expectation. Positive residual means outperformance; negative residual means underperformance.';
-
+   '. Comparing recent coin movement against rolling beta expectation. Positive residual means outperformance; negative residual means underperformance.';
   let rh='';
   for(const x of [...strong,...weak]){
    const r=x.rel,cls=r.label==='RELATIVE STRENGTH'?'long':'short';
    rh+='<div class="coin"><div><b>'+x.pair+'</b>'+
-    '<div class="muted">Coin move: '+signed(r.coinMove)+' · BTC move: '+signed(r.btcMove)+'</div>'+
-    '<div class="muted">Beta expected: '+signed(r.expected)+' · Difference: '+signed(r.residual)+'</div>'+
-    '<div class="muted">Rolling beta: '+r.beta.toFixed(2)+' · Correlation: '+r.corr.toFixed(2)+
-    ' · Sample: '+r.n+' intervals</div></div><span class="pill '+cls+'">'+r.label+'</span></div>';
+    '<div class="muted">Coin '+signed(r.coinMove)+' · BTC '+signed(r.btcMove)+'</div>'+
+    '<div class="muted">Expected '+signed(r.expected)+' · Difference '+signed(r.residual)+'</div>'+
+    '<div class="muted">Beta '+r.beta.toFixed(2)+' · Correlation '+r.corr.toFixed(2)+'</div></div>'+
+    '<span class="pill '+cls+'">'+r.label+'</span></div>';
   }
-  $('relativeResults').innerHTML=rh||'No strong relative differences found, or insufficient synchronized candle history.';
-
+  $('relativeResults').innerHTML=rh||'No strong relative differences or insufficient synchronized candle history.';
   renderCoinMap(valid,relative);
-
+  latestMarkets=valid;
+  updatePaperPrices(valid);
+  autoPaper(valid);
   const ranked=valid.slice().sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
   let html='';
   for(const x of ranked){
    const rel=relative.find(y=>y.pair===x.pair)?.rel;
    const cls=x.signal==='LONG CANDIDATE'?'long':x.signal==='SHORT CANDIDATE'?'short':'wait';
-   html+='<div class="coin"><div style="min-width:0"><b>'+x.pair+' · '+x.used.toUpperCase()+'</b>'+
-    '<div class="price">'+(market==='INR'?'₹':'$')+money(x.last)+'</div>'+
+   html+='<div class="coin"><div><b>'+x.pair+' · '+x.used.toUpperCase()+'</b>'+
+    '<div class="price">'+currency()+money(x.last)+'</div>'+
     '<div class="muted">RSI '+x.momentum.toFixed(1)+' · Volume '+x.vol.toFixed(2)+'x · Score '+x.score+'</div>'+
     '<div class="muted">'+(rel?.ready?rel.label+' · Beta '+rel.beta.toFixed(2)+' · BTC correlation '+rel.corr.toFixed(2):'BTC relationship unavailable')+'</div>'+
     '<div class="muted">'+(x.why.join(' · ')||'No strong confirmation')+'</div></div>'+
-    '<span class="pill '+cls+'">'+x.signal+'</span></div>';
+    '<div><span class="pill '+cls+'">'+x.signal+'</span>'+
+    (x.signal!=='WAIT'?'<br><button class="smallbtn" onclick="manualOpen(\''+x.pair+'\')">PAPER TRADE</button>':'')+
+    '</div></div>';
   }
-  for(const x of out.filter(x=>x.error)){
+  for(const x of out.filter(x=>x.error))
    html+='<div class="coin"><b>'+x.pair+'</b><span class="pill wait">NO DATA</span></div>';
-  }
   $('results').innerHTML=html||'No market data received.';
   $('derivatives').textContent=await derivatives();
   $('status').textContent='Scan complete: '+valid.length+' pairs loaded; '+ready.length+' BTC relationships calculated.';
  }catch(e){
   $('status').textContent='Scan error: '+e.message;
- }finally{busy=false;}
+ }finally{
+  busy=false;
+  renderPaper();
+ }
 }
-
-function toggleAuto(){
- if(timer){
-  clearInterval(timer);timer=null;
-  $('auto').textContent='AUTO SCAN OFF';
+function manualOpen(pair){
+ const item=latestMarkets.find(x=>x.pair===pair);
+ const message=openPaperTrade(item,true);
+ $('paperStatus').textContent=message;
+}
+function toggleScan(){
+ if(scanTimer){
+  clearInterval(scanTimer);scanTimer=null;
+  $('autoScan').textContent='AUTO SCAN OFF';
   $('status').textContent='Automatic scanning stopped.';
  }else{
-  timer=setInterval(scan,60000);
-  $('auto').textContent='AUTO SCAN ON';
+  scanTimer=setInterval(scan,60000);
+  $('autoScan').textContent='AUTO SCAN ON';
   scan();
  }
 }
+loadPaper();
+renderPaper();
 </script>
 </body>
 </html>
