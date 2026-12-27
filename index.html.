@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DORA Trade Intelligence</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#eef5ff;font-family:Arial,sans-serif}
+main{max-width:850px;margin:auto;padding:18px}
+header{font-size:23px;font-weight:bold}
+header span{color:#72c5ff}
+.panel{background:#142137;border:1px solid #30415a;border-radius:15px;padding:16px;margin-top:15px}
+h2{font-size:17px}
+button,select{padding:12px;border-radius:10px;border:1px solid #405575;background:#0c1728;color:white;font-size:14px}
+button{background:#20577c;font-weight:bold}
+button.active{background:#087c72}
+.switch{display:flex;gap:10px}
+.switch button{flex:1}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+label{display:block;color:#9db0c9;font-size:12px;margin-bottom:6px}
+select{width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#0c1728;padding:12px;border-radius:10px}
+.stat b{display:block;margin-top:6px}
+.coin{padding:14px 0;border-bottom:1px solid #30415a;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.coin:last-child{border:0}
+.price{font-weight:bold;margin-top:5px}
+.detail{font-size:12px;color:#9db0c9;line-height:1.5;margin-top:5px}
+.signal{font-size:11px;font-weight:bold;padding:7px;border-radius:20px;white-space:nowrap}
+.long{color:#43e5ae;background:#123b31}
+.short{color:#ff8791;background:#46232e}
+.wait{color:#ffd17e;background:#44351f}
+.status,.foot{font-size:12px;color:#9db0c9;line-height:1.6;margin-top:12px}
+@media(max-width:480px){.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>DORA <span>TRADE INTELLIGENCE</span></header>
+<div class="foot">Smart market scanner · Analysis only</div>
+
+<section class="panel">
+<h2>Choose market</h2>
+<div class="switch">
+<button id="inr" class="active" onclick="setMarket('INR')">₹ INR DEFAULT</button>
+<button id="usdt" onclick="setMarket('USDT')">$ USDT</button>
+</div>
+
+<div class="controls">
+<div>
+<label>Timeframe</label>
+<select id="tf">
+<option value="5m">5 Minutes</option>
+<option value="15m" selected>15 Minutes</option>
+<option value="1h">1 Hour</option>
+<option value="4h">4 Hours</option>
+</select>
+</div>
+<div>
+<label>Data source</label>
+<select id="source">
+<option value="auto">Automatic</option>
+<option value="pi42">Pi42</option>
+<option value="binance">Binance</option>
+</select>
+</div>
+</div>
+
+<div class="controls">
+<button onclick="scan()">SCAN MARKETS</button>
+<button onclick="toggleAuto()" id="auto">AUTO SCAN OFF</button>
+</div>
+<div id="status" class="status">Ready. INR is selected.</div>
+</section>
+
+<section class="panel">
+<h2>Market overview</h2>
+<div class="stats">
+<div class="stat"><small>Currency</small><b id="currency">INR ₹</b></div>
+<div class="stat"><small>Analyzed</small><b id="count">0</b></div>
+<div class="stat"><small>Signals</small><b id="signals">0</b></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>DORA Coin Intelligence</h2>
+<div id="results">Press Scan Markets to begin.</div>
+</section>
+
+<section class="panel">
+<h2>Analysis engine</h2>
+<div class="detail">
+EMA 20 and EMA 50 trend analysis.<br>
+RSI 14 momentum analysis.<br>
+Volume expansion detection.<br>
+Recent breakout and breakdown checks.<br>
+Missing-confirmation explanations.<br><br>
+LONG WATCH and SHORT WATCH are potential setups, not guaranteed trades. WAIT means confirmation is missing.
+</div>
+</section>
+
+<div class="foot">
+No automatic orders. No API keys. No withdrawals. Market data may be unavailable if an exchange blocks browser requests.
+</div>
+</main>
+
+<script>
+const coins=[
+"BTC","ETH","SOL","XRP","BNB","DOGE",
+"ADA","LINK","AVAX","TRX","LTC","BCH",
+"DOT","NEAR","ARB","OP","INJ","ATOM",
+"FIL","APT","HBAR","UNI","SUI"
+];
+
+let market="INR";
+let timer=null;
+let busy=false;
+
+const $=id=>document.getElementById(id);
+
+function setMarket(m){
+ market=m;
+ $("inr").classList.toggle("active",m==="INR");
+ $("usdt").classList.toggle("active",m==="USDT");
+ $("currency").textContent=m==="INR"?"INR ₹":"USDT $";
+ $("results").textContent="Market changed. Scan again.";
+ $("status").textContent="Selected "+m;
+}
+
+function normalize(data){
+ let d=data?.data??data?.result??data;
+ if(!Array.isArray(d))return [];
+ return d.map(x=>Array.isArray(x)?{
+  high:+x[2],low:+x[3],close:+x[4],volume:+x[5]
+ }:{
+  high:+x.high,low:+x.low,close:+x.close,volume:+x.volume
+ }).filter(x=>Number.isFinite(x.close)&&Number.isFinite(x.volume));
+}
+
+async function piCandles(pair,tf){
+ const r=await fetch(
+ "https://api.pi42.com/v1/market/klines?priceType=LAST_PRICE",
+ {
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+   pair:pair,
+   interval:tf,
+   limit:120
+  })
+ });
+ if(!r.ok)throw Error("Pi42 unavailable");
+ const rows=normalize(await r.json());
+ if(rows.length<55)throw Error("Insufficient candles");
+ return rows;
+}
+
+async function binanceCandles(pair,tf){
+ const url="https://data-api.binance.vision/api/v3/klines"+
+ "?symbol="+pair+"&interval="+tf+"&limit=120";
+ const r=await fetch(url);
+ if(!r.ok)throw Error("Binance unavailable");
+ const rows=normalize(await r.json());
+ if(rows.length<55)throw Error("Insufficient candles");
+ return rows;
+}
+
+function ema(v,p){
+ const k=2/(p+1);
+ let n=v.slice(0,p).reduce((a,b)=>a+b,0)/p;
+ for(let i=p;i<v.length;i++){
+  n=v[i]*k+n*(1-k);
+ }
+ return n;
+}
+
+function rsi(v){
+ let gain=0,loss=0;
+ for(let i=v.length-14;i<v.length;i++){
+  const d=v[i]-v[i-1];
+  if(d>0)gain+=d;
+  else loss-=d;
+ }
+ if(!loss)return gain?100:50;
+ const rs=gain/loss;
+ return 100-100/(1+rs);
+}
+
+function analyze(rows){
+ const c=rows.map(x=>x.close);
+ const last=c.at(-1);
+ const e20=ema(c,20);
+ const e50=ema(c,50);
+ const momentum=rsi(c);
+
+ const old=rows.slice(-21,-1);
+ const average=old.reduce((s,x)=>s+x.volume,0)/old.length;
+ const volume=rows.at(-1).volume/Math.max(average,1e-10);
+
+ const high=Math.max(...old.map(x=>x.high));
+ const low=Math.min(...old.map(x=>x.low));
+
+ const bullish=e20>e50&&last>e20;
+ const bearish=e20<e50&&last<e20;
+ const breakout=last>high;
+ const breakdown=last<low;
+
+ let signal="WAIT";
+ let missing=[];
+
+ if(bullish&&momentum>=52&&(volume>=1.15||breakout)){
+  signal="LONG WATCH";
+ }else if(bearish&&momentum<=48&&(volume>=1.15||breakdown)){
+  signal="SHORT WATCH";
+ }
+
+ if(signal==="WAIT"){
+  if(!bullish)missing.push("Bullish trend missing");
+  if(!bearish)missing.push("Bearish trend missing");
+  if(momentum<52)missing.push("Long RSI confirmation missing");
+  if(momentum>48)missing.push("Short RSI confirmation missing");
+  if(volume<1.15)missing.push("Volume expansion missing");
+  if(!breakout&&!breakdown)missing.push("Breakout/breakdown missing");
+ }else{
+  missing.push("Trend and momentum conditions aligned");
+ }
+
+ return {last,momentum,volume,signal,missing};
+}
+
+function formatPrice(n){
+ return new Intl.NumberFormat("en-IN",{
+  maximumFractionDigits:market==="INR"?2:6
+ }).format(n);
+}
+
+async function scan(){
+ if(busy)return;
+ busy=true;
+ $("results").textContent="Fetching market candles...";
+ $("status").textContent="Scanning "+market+" markets...";
+
+ let checked=0,signals=0,html="";
+ const tf=$("tf").value;
+ const source=$("source").value;
+
+ for(const coin of coins){
+  const pair=coin+market;
+  let rows=null,used="";
+  let methods=source==="pi42"?["pi42"]:
+   source==="binance"?["binance"]:
+   market==="INR"?["pi42"]:["pi42","binance"];
+
+  for(const method of methods){
+   try{
+    if(method==="binance"&&market==="INR")continue;
+    rows=method==="pi42"?
+     await piCandles(pair,tf):
+     await binanceCandles(pair,tf);
+    used=method;
+    break;
+   }catch(e){}
+  }
+
+  if(!rows){
+   html+='<div class="coin"><div><b>'+pair+
+   '</b><div class="detail">No usable live candle data.</div></div>'+
+   '<span class="signal wait">NO DATA</span></div>';
+   continue;
+  }
+
+  checked++;
+  const a=analyze(rows);
+  if(a.signal!=="WAIT")signals++;
+
+  const cls=a.signal==="LONG WATCH"?"long":
+   a.signal==="SHORT WATCH"?"short":"wait";
+
+  const symbol=market==="INR"?"₹":"$";
+
+  html+='<div class="coin"><div><b>'+pair+
+   ' · '+used.toUpperCase()+'</b>'+
+   '<div class="price">'+symbol+formatPrice(a.last)+'</div>'+
+   '<div class="detail">RSI '+a.momentum.toFixed(1)+
+   ' · Volume '+a.volume.toFixed(2)+'×<br>'+
+   a.missing.join("; ")+'</div></div>'+
+   '<span class="signal '+cls+'">'+a.signal+'</span></div>';
+ }
+
+ $("results").innerHTML=html||"No market data returned.";
+ $("count").textContent=checked;
+ $("signals").textContent=signals;
+ $("status").textContent="Finished. "+checked+
+ " pairs analyzed; "+signals+" watch signals.";
+ busy=false;
+}
+
+function toggleAuto(){
+ if(timer){
+  clearInterval(timer);
+  timer=null;
+  $("auto").textContent="AUTO SCAN OFF";
+  $("status").textContent="Automatic scanning stopped.";
+ }else{
+  timer=setInterval(scan,60000);
+  $("auto").textContent="AUTO SCAN ON";
+  scan();
+ }
+}
+</script>
+</body>
+</html>
